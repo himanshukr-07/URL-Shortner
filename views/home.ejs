@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>URL Shortener - Home</title>
+    <style>
+      :root {
+        --primary-color: #4f46e5;
+        --primary-hover: #4338ca;
+        --bg-color: #f3f4f6;
+        --text-color: #1f2937;
+        --card-bg: #ffffff;
+      }
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        margin: 0;
+        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .container {
+        width: 100%;
+        max-width: 800px;
+      }
+      .header-section {
+        text-align: center;
+        margin-bottom: 2rem;
+      }
+      .card {
+        background-color: var(--card-bg);
+        padding: 2rem;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+      }
+      form {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-end;
+      }
+      .input-group {
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        text-align: left;
+      }
+      label {
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+      input[type="text"] {
+        padding: 0.75rem;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 1rem;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      input[type="text"]:focus {
+        border-color: var(--primary-color);
+      }
+      button {
+        background-color: var(--primary-color);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 6px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+      button:hover {
+        background-color: var(--primary-hover);
+      }
+      .success-msg {
+        background-color: #dcfce7;
+        color: #166534;
+        padding: 1rem;
+        border-radius: 6px;
+        margin-bottom: 1.5rem;
+        text-align: center;
+        border: 1px solid #bbf7d0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+        background-color: var(--card-bg);
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      }
+      th, td {
+        padding: 1rem;
+        text-align: left;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      th {
+        background-color: #f9fafb;
+        font-weight: 600;
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      tr:hover {
+        background-color: #f9fafb;
+      }
+      a.short-link {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 500;
+      }
+      a.short-link:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header-section">
+        <h1>URL Shortener</h1>
+        <p>Shorten your links quickly and track their clicks.</p>
+      </div>
+
+      <% if (locals.id) { %>
+      <div class="success-msg">
+        <strong>Success!</strong> URL Generated: <a href="http://localhost:8001/url/<%= id %>" class="short-link">http://localhost:8001/url/<%= id %></a>
+      </div>
+      <% } %>
+
+      <div class="card">
+        <form method="POST" action="/url">
+          <div class="input-group">
+            <label>Enter Your Original URL</label>
+            <input type="text" name="url" placeholder="https://example.com/very-long-url" required />
+          </div>
+          <button type="submit">Generate</button>
+        </form>
+      </div>
+
+      <% if (locals.urls && locals.urls.length > 0) { %>
+      <table>
+        <thead>
+          <tr>
+            <th>S. No</th>
+            <th>ShortID</th>
+            <th>Redirect URL</th>
+            <th>Clicks</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% urls.forEach((url, index) => { %>
+          <tr>
+            <td><%= index + 1 %></td>
+            <td><a href="http://localhost:8001/url/<%= url.shortId %>" class="short-link" target="_blank"><%= url.shortId %></a></td>
+            <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="<%= url.redirectURL %>">
+              <%= url.redirectURL %>
+            </td>
+            <td><%= url.visitHistory.length %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+      <% } else if (locals.urls && locals.urls.length === 0) { %>
+        <div class="card" style="text-align: center; color: #6b7280;">
+          No URLs generated yet. Create your first short link above!
+        </div>
+      <% } %>
+    </div>
+  </body>
+</html>
